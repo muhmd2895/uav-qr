@@ -55,7 +55,7 @@ h1,h2{font-family:"Barlow Condensed",Lato,sans-serif;font-weight:700;margin:0;te
 
 <style>
 .room{padding-block:clamp(24px,4vw,44px) clamp(30px,5vw,52px)}
-.stage{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#0a1426;box-shadow:0 1px 0 var(--line),0 18px 40px -24px rgba(16,37,72,.7)}
+.stage{position:relative;aspect-ratio:16/9;margin-inline:auto;border-radius:16px;overflow:hidden;background:#0a1426;box-shadow:0 1px 0 var(--line),0 18px 40px -24px rgba(16,37,72,.7)}
 .stage video,.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0a1426;display:block}
 .stage .skel{position:absolute;inset:0;background:linear-gradient(100deg,#0f1d36 30%,#1a2c4d 50%,#0f1d36 70%);background-size:300% 100%;animation:sh 1.4s linear infinite}
 @keyframes sh{to{background-position:-150% 0}}
@@ -87,7 +87,7 @@ h1,h2{font-family:"Barlow Condensed",Lato,sans-serif;font-weight:700;margin:0;te
   <div id="viewer">
     <div class="stage"><div class="skel"></div></div>
   </div>
-  <h2 class="more" id="moreTitle" hidden>All demo videos</h2>
+  <h2 class="more" id="moreTitle" hidden>Everything in demo</h2>
   <div class="list" id="list"></div>
 </main>
 
@@ -130,19 +130,15 @@ function playIcon(fill) {
   s.append(p); return s;
 }
 
-async function fromGitHub() {
-  const key = 'uav-list-' + CFG.folder;
-  try { const c = JSON.parse(sessionStorage.getItem(key)); if (c && Date.now() - c.t < 600000) return c.v; } catch (e) {}
-  const r = await fetch('https://api.github.com/repos/' + CFG.repo + '/contents/' + CFG.folder + '?ref=' + CFG.branch);
-  if (!r.ok) throw new Error('github ' + r.status);
-  const v = (await r.json()).filter(f => f.type === 'file').map(f => ({ file: f.name }));
-  try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), v })); } catch (e) {}
-  return v;
-}
 async function fromManifest() {
   const r = await fetch('videos.json', { cache: 'no-cache' });
   if (!r.ok) throw new Error('manifest ' + r.status);
   return (await r.json()).map(x => typeof x === 'string' ? { file: x } : x);
+}
+async function fromGitHub() {
+  const r = await fetch('https://api.github.com/repos/' + CFG.repo + '/contents/' + CFG.folder + '?ref=' + CFG.branch);
+  if (!r.ok) throw new Error('github ' + r.status);
+  return (await r.json()).filter(f => f.type === 'file').map(f => ({ file: f.name }));
 }
 async function fromJsDelivr() {
   const r = await fetch('https://data.jsdelivr.com/v1/packages/gh/' + CFG.repo + '@' + CFG.branch + '?structure=flat');
@@ -152,13 +148,14 @@ async function fromJsDelivr() {
     .filter(n => n.startsWith(pre) && !n.slice(pre.length).includes('/'))
     .map(n => ({ file: n.slice(pre.length) }));
 }
-async function loadItems() {
-  for (const source of [fromGitHub, fromManifest, fromJsDelivr]) {
-    try {
-      const items = (await source()).filter(x => x && typeof x.file === 'string' && (VIDEO.test(x.file) || IMAGE.test(x.file)));
-      return items.sort((a, b) => sortName(a.file, b.file))
-        .map(x => ({ file: x.file, title: typeof x.title === 'string' && x.title ? x.title : niceTitle(x.file), video: VIDEO.test(x.file) }));
-    } catch (e) { /* try the next source */ }
+function clean(raw) {
+  return raw.filter(x => x && typeof x.file === 'string' && (VIDEO.test(x.file) || IMAGE.test(x.file)))
+    .map(x => ({ file: x.file, title: typeof x.title === 'string' && x.title ? x.title : niceTitle(x.file), video: VIDEO.test(x.file) }))
+    .sort((a, b) => (b.video - a.video) || sortName(a.file, b.file));
+}
+async function loadItems(sources) {
+  for (const source of sources) {
+    try { return { items: clean(await source()), source }; } catch (e) { /* try the next source */ }
   }
   return null;
 }
@@ -171,8 +168,11 @@ function show(i, autoplay) {
     ? el('video', { src, controls: true, playsInline: true, preload: 'metadata' })
     : el('img', { src, alt: it.title });
   if (it.video) media.setAttribute('playsinline', '');
+  const stage = el('div', { className: 'stage' }, [media]);
+  const fit = (w, h) => { if (w && h) { stage.style.aspectRatio = w + ' / ' + h; stage.style.width = 'min(100%, calc(76vh * ' + (w / h).toFixed(4) + '))'; } };
+  media.addEventListener(it.video ? 'loadedmetadata' : 'load', () => it.video ? fit(media.videoWidth, media.videoHeight) : fit(media.naturalWidth, media.naturalHeight));
   viewer.replaceChildren(
-    el('div', { className: 'stage' }, [media]),
+    stage,
     el('div', { className: 'now' }, [el('h2', { textContent: it.title }), el('span', { textContent: (i + 1) + ' of ' + items.length })])
   );
   if (it.video && autoplay) media.play().catch(() => {});
@@ -185,37 +185,45 @@ function message(title, text, link) {
   viewer.replaceChildren(el('div', { className: 'msg' }, kids));
 }
 
-loadItems().then(found => {
-  if (found === null) {
+let started = false;
+document.addEventListener('play', () => { started = true; }, true);
+const sig = a => a.map(x => x.file).join('|');
+
+function render(found) {
+  items = found; current = -1;
+  if (!items.length) { list.replaceChildren(); moreTitle.hidden = true; countEl.textContent = ''; message('Videos coming soon', 'Nothing has been added here yet. Please check back later.'); return; }
+  const v = items.filter(x => x.video).length, p = items.length - v;
+  countEl.textContent = [v ? v + (v === 1 ? ' video' : ' videos') : '', p ? p + (p === 1 ? ' photo' : ' photos') : ''].filter(Boolean).join(' · ');
+  moreTitle.hidden = items.length < 2;
+  list.replaceChildren(...(items.length < 2 ? [] : items.map((it, i) => {
+    const src = encodeURIComponent(it.file);
+    const thumb = it.video
+      ? el('video', { src: src + '#t=0.5', muted: true, playsInline: true, preload: 'metadata' })
+      : el('img', { src, alt: '', loading: 'lazy' });
+    if (it.video) { thumb.setAttribute('playsinline', ''); thumb.setAttribute('muted', ''); }
+    const btn = el('button', { className: 'clip', type: 'button' }, [
+      el('div', { className: 'thumb' }, it.video ? [thumb, el('i', {}, [el('b', {}, [playIcon('currentColor')])])] : [thumb]),
+      el('span', { className: 't', textContent: it.title })
+    ]);
+    btn.addEventListener('click', () => { show(i, true); viewer.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    return btn;
+  })));
+  show(0, false);
+}
+
+(async () => {
+  const got = await loadItems([fromManifest, fromGitHub, fromJsDelivr]);
+  if (!got) {
     message('Videos could not load', 'Check your connection and try again, or open the folder directly.',
       { href: 'https://github.com/' + CFG.repo + '/tree/' + CFG.branch + '/' + CFG.folder, text: 'Open the folder' });
     return;
   }
-  items = found;
-  if (!items.length) { message('Videos coming soon', 'Nothing has been added here yet. Please check back later.'); return; }
-  const vids = items.filter(x => x.video).length;
-  countEl.textContent = items.length + (vids === items.length ? (items.length === 1 ? ' video' : ' videos') : (items.length === 1 ? ' item' : ' items'));
-  if (items.length > 1) {
-    moreTitle.hidden = false;
-    list.replaceChildren(...items.map((it, i) => {
-      const src = encodeURIComponent(it.file);
-      const thumb = it.video
-        ? el('video', { src: src + '#t=0.5', muted: true, playsInline: true, preload: 'metadata' })
-        : el('img', { src, alt: '', loading: 'lazy' });
-      if (it.video) { thumb.setAttribute('playsinline', ''); thumb.setAttribute('muted', ''); }
-      const btn = el('button', { className: 'clip', type: 'button' }, [
-        el('div', { className: 'thumb' }, it.video ? [thumb, el('i', {}, [el('b', {}, [playIcon('currentColor')])])] : [thumb]),
-        el('span', { className: 't', textContent: it.title })
-      ]);
-      btn.addEventListener('click', () => {
-        show(i, true);
-        viewer.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-      return btn;
-    }));
+  render(got.items);
+  if (got.source === fromManifest) {
+    // pick up anything uploaded after the list was written; ignored if GitHub is busy
+    try { const fresh = clean(await fromGitHub()); if (sig(fresh) !== sig(got.items) && !started) render(fresh); } catch (e) {}
   }
-  show(0, false);
-});
+})();
 }
 </script>
 </body>
