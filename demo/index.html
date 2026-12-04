@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo · Net-Deploying UAV</title>
+<meta name="description" content="Net-Deploying UAV for autonomous rogue-drone interception: demo videos.">
+<meta name="theme-color" content="#1c3a6b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: same as the main page, calm and confident; the videos do the talking.
+   IDEA: a screening room off the poster, one big screen and a reel of clips under it.
+   PICTURE: the video itself, large, at the top of the page.
+   COLOUR and TYPE: poster navy band, orange accent, cool white; Barlow Condensed + Lato.
+   LAYOUT: short navy band with back link and title, big player card, clip grid, team footer. */
+:root{color-scheme:light dark;--bg:#f5f7fb;--ink:#14213d;--soft:#53627f;--card:#ffffff;--line:#dfe5ef;--chip:#eef2f8;--navy:#1c3a6b;--deep:#102548;--orange:#d9620f;--amber:#ff8c3a}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1628;--ink:#e8edf6;--soft:#9fb0cc;--card:#13223d;--line:#233657;--chip:#1b2d4d}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lato,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed",Lato,sans-serif;font-weight:700;margin:0;text-wrap:balance}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(5vw,18px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--navy);color:#fff;padding:18px 0 30px;position:relative}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--orange)}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 8px;margin-left:-8px;border-radius:22px;color:#dbe4f4;text-decoration:none;font-weight:700;font-size:15px}
+.back:hover{background:rgba(255,255,255,.1);color:#fff}
+.back:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.uni{font-size:13px;font-weight:700;color:#c9d6ee;margin:10px 0 12px}
+.head{display:flex;align-items:center;gap:16px}
+.badge{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--orange);flex:none;box-shadow:0 0 0 4px rgba(255,255,255,.12)}
+.badge svg{width:28px;height:28px}
+.hero h1{font-size:clamp(44px,10vw,64px);line-height:1}
+.lead{margin:6px 0 0;color:#dbe4f4;font-size:17px}
+.count{display:inline-block;margin-top:14px;padding:4px 12px;border-radius:14px;background:rgba(255,255,255,.12);font-size:14px;font-weight:700;color:#fff}
+.count:empty{display:none}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <a class="back" href="../"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to project</a>
+    <p class="uni">Net-Deploying UAV · University of Engineering &amp; Technology Mardan</p>
+    <div class="head">
+      <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></span>
+      <div><h1>Demo</h1><p class="lead">The interceptor UAV in action.</p></div>
+    </div>
+    <span class="count" id="count"></span>
+  </div>
+</header>
+
+<style>
+.room{padding-block:clamp(24px,4vw,44px) clamp(30px,5vw,52px)}
+.stage{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#0a1426;box-shadow:0 1px 0 var(--line),0 18px 40px -24px rgba(16,37,72,.7)}
+.stage video,.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0a1426;display:block}
+.stage .skel{position:absolute;inset:0;background:linear-gradient(100deg,#0f1d36 30%,#1a2c4d 50%,#0f1d36 70%);background-size:300% 100%;animation:sh 1.4s linear infinite}
+@keyframes sh{to{background-position:-150% 0}}
+.now{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:16px 0 0}
+.now h2{font-size:clamp(26px,5vw,34px);line-height:1.05}
+.now span{color:var(--soft);font-size:14px;white-space:nowrap}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:30px 24px;text-align:center}
+.msg h2{font-size:32px;line-height:1.05;margin-bottom:6px}
+.msg p{margin:0 0 16px;color:var(--soft)}
+.msg p:last-child{margin-bottom:0}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:22px;background:var(--orange);color:#fff;font-weight:700;text-decoration:none}
+.btn:focus-visible{outline:3px solid var(--navy);outline-offset:3px}
+.more{margin:30px 0 12px;font-size:26px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:16px}
+.clip{display:block;width:100%;padding:0;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;box-shadow:0 12px 26px -22px rgba(16,37,72,.6);transition:transform .18s ease,border-color .18s ease}
+.clip:hover{transform:translateY(-3px);border-color:var(--orange)}
+.clip:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.clip[aria-current=true]{border:2px solid var(--orange)}
+.thumb{position:relative;aspect-ratio:16/9;background:#0a1426}
+.thumb video,.thumb img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.thumb i{position:absolute;inset:0;display:grid;place-items:center}
+.thumb i b{width:44px;height:44px;border-radius:50%;background:rgba(217,98,15,.92);color:#fff;display:grid;place-items:center}
+.clip[aria-current=true] .thumb i b{background:#fff;color:var(--orange)}
+.clip span.t{display:block;padding:12px 14px 14px;font-weight:700;font-size:15px;line-height:1.3}
+.clip span.t small{display:block;font-weight:400;color:var(--soft);font-size:13px;margin-top:2px}
+@media(max-width:560px){.list{grid-template-columns:minmax(0,1fr);gap:10px}.clip{display:grid;grid-template-columns:136px minmax(0,1fr);align-items:center}.thumb i b{width:34px;height:34px}.clip span.t{padding:10px 14px}}
+</style>
+<main class="room wrap">
+  <div id="viewer">
+    <div class="stage"><div class="skel"></div></div>
+  </div>
+  <h2 class="more" id="moreTitle" hidden>All demo videos</h2>
+  <div class="list" id="list"></div>
+</main>
+
+<style>
+.foot{background:var(--deep);color:#fff;padding:26px 0 30px}
+.team{display:flex;flex-wrap:wrap;gap:6px 26px;font-weight:700;font-size:17px;margin:0 0 14px;padding:0 0 14px;border-bottom:2px solid var(--orange);list-style:none}
+.sup{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;margin:0;font-size:15px;color:#dbe4f4}
+.sup b{color:var(--amber)}
+</style>
+<footer class="foot">
+  <div class="wrap">
+    <ul class="team"><li>Mr. Zahoor Muhammad</li><li>Ms. Yusra Yousaf</li><li>Mr. Ahtizaz Arshad</li></ul>
+    <p class="sup"><span><b>PI / Supervisor:</b> Dr. Jawad Ali</span><span><b>Co-Supervisor:</b> Engr. Muhammad Awais</span></p>
+  </div>
+</footer>
+
+<script>
+{
+const CFG = { repo: 'muhmd2895/uav-qr', branch: 'main', folder: 'demo' };
+const VIDEO = /\.(mp4|m4v|webm|mov)$/i, IMAGE = /\.(jpe?g|png|webp|gif)$/i;
+const sortName = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare;
+const viewer = document.getElementById('viewer'), list = document.getElementById('list');
+const countEl = document.getElementById('count'), moreTitle = document.getElementById('moreTitle');
+
+function niceTitle(file) {
+  let t = file.replace(/\.[^.]+$/, '').replace(/^\d+[\s._-]+/, '').replace(/[-_]+/g, ' ').trim();
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : file;
+}
+function el(tag, props, kids) {
+  const n = document.createElement(tag);
+  Object.assign(n, props || {});
+  (kids || []).forEach(k => n.append(k));
+  return n;
+}
+function playIcon(fill) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', '20'); s.setAttribute('height', '20');
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', 'M8 5.5v13l11-6.5z'); p.setAttribute('fill', fill);
+  s.append(p); return s;
+}
+
+async function fromGitHub() {
+  const key = 'uav-list-' + CFG.folder;
+  try { const c = JSON.parse(sessionStorage.getItem(key)); if (c && Date.now() - c.t < 600000) return c.v; } catch (e) {}
+  const r = await fetch('https://api.github.com/repos/' + CFG.repo + '/contents/' + CFG.folder + '?ref=' + CFG.branch);
+  if (!r.ok) throw new Error('github ' + r.status);
+  const v = (await r.json()).filter(f => f.type === 'file').map(f => ({ file: f.name }));
+  try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), v })); } catch (e) {}
+  return v;
+}
+async function fromManifest() {
+  const r = await fetch('videos.json', { cache: 'no-cache' });
+  if (!r.ok) throw new Error('manifest ' + r.status);
+  return (await r.json()).map(x => typeof x === 'string' ? { file: x } : x);
+}
+async function fromJsDelivr() {
+  const r = await fetch('https://data.jsdelivr.com/v1/packages/gh/' + CFG.repo + '@' + CFG.branch + '?structure=flat');
+  if (!r.ok) throw new Error('jsdelivr ' + r.status);
+  const pre = '/' + CFG.folder + '/';
+  return (await r.json()).files.map(f => f.name)
+    .filter(n => n.startsWith(pre) && !n.slice(pre.length).includes('/'))
+    .map(n => ({ file: n.slice(pre.length) }));
+}
+async function loadItems() {
+  for (const source of [fromGitHub, fromManifest, fromJsDelivr]) {
+    try {
+      const items = (await source()).filter(x => x && typeof x.file === 'string' && (VIDEO.test(x.file) || IMAGE.test(x.file)));
+      return items.sort((a, b) => sortName(a.file, b.file))
+        .map(x => ({ file: x.file, title: typeof x.title === 'string' && x.title ? x.title : niceTitle(x.file), video: VIDEO.test(x.file) }));
+    } catch (e) { /* try the next source */ }
+  }
+  return null;
+}
+
+let items = [], current = -1;
+function show(i, autoplay) {
+  current = i;
+  const it = items[i], src = encodeURIComponent(it.file);
+  const media = it.video
+    ? el('video', { src, controls: true, playsInline: true, preload: 'metadata' })
+    : el('img', { src, alt: it.title });
+  if (it.video) media.setAttribute('playsinline', '');
+  viewer.replaceChildren(
+    el('div', { className: 'stage' }, [media]),
+    el('div', { className: 'now' }, [el('h2', { textContent: it.title }), el('span', { textContent: (i + 1) + ' of ' + items.length })])
+  );
+  if (it.video && autoplay) media.play().catch(() => {});
+  if (it.video) media.addEventListener('ended', () => { if (current + 1 < items.length) show(current + 1, true); });
+  list.querySelectorAll('.clip').forEach((c, k) => c.setAttribute('aria-current', k === i ? 'true' : 'false'));
+}
+function message(title, text, link) {
+  const kids = [el('h2', { textContent: title }), el('p', { textContent: text })];
+  if (link) kids.push(el('p', {}, [el('a', { className: 'btn', href: link.href, textContent: link.text })]));
+  viewer.replaceChildren(el('div', { className: 'msg' }, kids));
+}
+
+loadItems().then(found => {
+  if (found === null) {
+    message('Videos could not load', 'Check your connection and try again, or open the folder directly.',
+      { href: 'https://github.com/' + CFG.repo + '/tree/' + CFG.branch + '/' + CFG.folder, text: 'Open the folder' });
+    return;
+  }
+  items = found;
+  if (!items.length) { message('Videos coming soon', 'Nothing has been added here yet. Please check back later.'); return; }
+  const vids = items.filter(x => x.video).length;
+  countEl.textContent = items.length + (vids === items.length ? (items.length === 1 ? ' video' : ' videos') : (items.length === 1 ? ' item' : ' items'));
+  if (items.length > 1) {
+    moreTitle.hidden = false;
+    list.replaceChildren(...items.map((it, i) => {
+      const src = encodeURIComponent(it.file);
+      const thumb = it.video
+        ? el('video', { src: src + '#t=0.5', muted: true, playsInline: true, preload: 'metadata' })
+        : el('img', { src, alt: '', loading: 'lazy' });
+      if (it.video) { thumb.setAttribute('playsinline', ''); thumb.setAttribute('muted', ''); }
+      const btn = el('button', { className: 'clip', type: 'button' }, [
+        el('div', { className: 'thumb' }, it.video ? [thumb, el('i', {}, [el('b', {}, [playIcon('currentColor')])])] : [thumb]),
+        el('span', { className: 't', textContent: it.title })
+      ]);
+      btn.addEventListener('click', () => {
+        show(i, true);
+        viewer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      return btn;
+    }));
+  }
+  show(0, false);
+});
+}
+</script>
+</body>
+</html>
